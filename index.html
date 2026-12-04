@@ -2415,14 +2415,11 @@
 .toolbar-controls button.on,.toolbar-controls button.print-btn,.mob-btn.on,.reader-bar button:hover:not(:disabled){border-color:#E9DBAE}.toolbar-controls button.print-btn:hover{background:#E9DBAE}.paginate-spinner{border-top-color:#E9DBAE}
 :root{--font-serif-title:'Noto Serif KR', serif}</style>
 <style>:root{--forest:#263d73;--forest-dark:#101a30;--canary:#A8834A;--canary-bright:#D4B97A;--canary-soft:#F6F1E4;--accent-soft:#ECEFF7;--paper:#F7F6F2;--ink:#1F2230}</style>
-<style id="ttudal-illustrated-cover">
-/* Presentation-only extension; the original Webbook Maker reader engine is unchanged. */
-.book-page.cover-sheet[data-chapter-id="sec-cover"], .mob-page.mob-cover[data-chapter-id="sec-cover"] {
- background: #07132d url("img/cover-vol1.jpg") center center / contain no-repeat !important;
- -webkit-print-color-adjust: exact; print-color-adjust: exact;
-}
-.book-page.cover-sheet[data-chapter-id="sec-cover"] > .cover-frame,
-.mob-page.mob-cover[data-chapter-id="sec-cover"] > .cover-frame { opacity: 0; }
+<style id="ttudal-chapter-art-style">
+.book-page.cover-sheet[data-chapter-id="sec-cover"], .mob-page.mob-cover[data-chapter-id="sec-cover"] {background:#07132d url("img/cover-vol1.jpg") center center / contain no-repeat !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+.book-page.cover-sheet[data-chapter-id="sec-cover"] > .cover-frame, .mob-page.mob-cover[data-chapter-id="sec-cover"] > .cover-frame {opacity:0;}
+.book-page.cover-sheet.chapter-art-sheet,.mob-page.mob-cover.chapter-art-sheet {padding:0!important;background:#101a30!important; -webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden;}
+.chapter-art-sheet > .chapter-art-image {width:100%;height:100%;display:block;object-fit:contain;object-position:center;flex:1 1 0;min-height:0;min-width:0;}
 </style>
 </head>
 <body class="fmt-shinguk">
@@ -2621,6 +2618,8 @@
 
 <p class="kicker">어디로 가든, 우리는 다섯이다.</p>
 
+<img src="img/ch01-open.jpg" class="fig">
+
 <img src="img/departure.jpg" class="fig">
 <p class="cap">AI 삽화 · 다섯 친구의 출정</p>
 
@@ -2698,6 +2697,9 @@
 
 </div>
 
+
+<img src="img/ch01-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -2705,6 +2707,8 @@
 # 1장 · 흑룡과 백룡
 
 <p class="kicker">다섯 친구가 처음 마주한 빛과 어둠.</p>
+
+<img src="img/ch02-open.jpg" class="fig">
 
 <img src="img/white-dragon.jpg" class="fig">
 <p class="cap">AI 콘셉트 삽화 · 백룡의 모습</p>
@@ -2834,6 +2838,9 @@
 
 </div>
 
+
+<img src="img/ch02-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -2841,6 +2848,8 @@
 # 2장 · 별을 향한 모험
 
 <p class="kicker">무지개 너머에 있을지도 모르는 백룡.</p>
+
+<img src="img/ch03-open.jpg" class="fig">
 
 <img src="img/star-horizon.jpg" class="fig">
 <p class="cap">AI 콘셉트 삽화 · 별을 향한 친구들의 여정</p>
@@ -2918,6 +2927,9 @@
 
 </div>
 
+
+<img src="img/ch03-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -2925,6 +2937,8 @@
 # 3장 · 미로스 행성
 
 <p class="kicker">길을 잃은 숲에서 다섯 친구는 첫 시험을 만난다.</p>
+
+<img src="img/ch04-open.jpg" class="fig">
 
 ## 나무들 사이로
 
@@ -3013,6 +3027,9 @@
 
 </div>
 
+
+<img src="img/ch04-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -3020,6 +3037,8 @@
 # 4장 · 창공의 드릴
 
 <p class="kicker">스플래시아의 바람, 그리고 뚜돌핀의 결심.</p>
+
+<img src="img/ch05-open.jpg" class="fig">
 
 ## 스플래시아의 사냥꾼
 
@@ -3144,6 +3163,9 @@
 
 </div>
 
+
+<img src="img/ch05-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -3151,6 +3173,8 @@
 # 5장 · 번개의 행성
 
 <p class="kicker">플라즈니아, 빛나는 털과 검은 흔적.</p>
+
+<img src="img/ch06-open.jpg" class="fig">
 
 <img src="img/thunder-dragon.jpg" class="fig">
 <p class="cap">AI 콘셉트 삽화 · 번개의 뇌룡</p>
@@ -3288,6 +3312,9 @@
 
 </div>
 
+
+<img src="img/ch06-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -3295,6 +3322,8 @@
 # 6장 · 얼어붙은 세계
 
 <p class="kicker">아이스랜드의 추위 앞에서 마법조차 얼어붙다.</p>
+
+<img src="img/ch07-open.jpg" class="fig">
 
 <img src="img/ice-battle.jpg" class="fig">
 <p class="cap">AI 삽화 · 아이스랜드의 빙룡 전투 (여러 순간을 함께 표현한 장면)</p>
@@ -3390,6 +3419,9 @@
 
 </div>
 
+
+<img src="img/ch07-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -3397,6 +3429,8 @@
 # 7장 · 불꽃의 대전투
 
 <p class="kicker">이그닉스에서는 얼음의 해답이 통하지 않았다.</p>
+
+<img src="img/ch08-open.jpg" class="fig">
 
 <img src="img/fire-dragon.jpg" class="fig">
 <p class="cap">AI 콘셉트 삽화 · 불꽃의 화룡</p>
@@ -3488,6 +3522,9 @@
 
 </div>
 
+
+<img src="img/ch08-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -3495,6 +3532,8 @@
 # 8장 · 백룡의 마음
 
 <p class="kicker">용들의 사체, 부서진 흔적, 그리고 집을 잃은 백룡.</p>
+
+<img src="img/ch09-open.jpg" class="fig">
 
 해가 기울 무렵, 다섯 친구는 수레 하나를 끌고 거친 길을 지나고 있었다. 수레에는 얼마 전 발견한 화룡의 사체가 실려 있었다. 무거운 짐을 맡게 된 사람은 가위바위보에서 진 오뚜달이었다.
 
@@ -3607,6 +3646,9 @@
 
 </div>
 
+
+<img src="img/ch09-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -3614,6 +3656,8 @@
 # 9장 · 검은 그림자
 
 <p class="kicker">아무 공격도 통하지 않는 적. 단 하나의 예외는 빛이었다.</p>
+
+<img src="img/ch10-open.jpg" class="fig">
 
 보금자리가 파괴된 뒤, 다섯 친구는 검은 그림자의 흔적을 따라 다시 황야로 나섰다. 어젯밤 내내 바람이 불었는데도, 땅에는 거대한 발톱 자국과 검게 타 버린 자국이 남아 있었다. 뚜칸은 날아올라 주변을 살피고, 현뚜달은 지면에 새겨진 흔적을 살폈다.
 
@@ -3689,6 +3733,9 @@
 
 </div>
 
+
+<img src="img/ch10-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -3696,6 +3743,8 @@
 # 10장 · 신의 무기
 
 <p class="kicker">달빛 속에서 깨어난 성창.</p>
+
+<img src="img/ch11-open.jpg" class="fig">
 
 ## 다섯 갈래의 수색
 
@@ -3817,6 +3866,9 @@
 
 </div>
 
+
+<img src="img/ch11-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -3824,6 +3876,8 @@
 # 에필로그 · 새로운 운명의 시작
 
 <p class="kicker">별빛은 아직 꺼지지 않았다.</p>
+
+<img src="img/ch12-open.jpg" class="fig">
 
 플라즈니아의 밤하늘에는 별이 가득했다. 오뚜달은 달빛 성창을 들고 가공점으로 돌아갈 길을 바라보았다.
 
@@ -3854,6 +3908,9 @@
 - 이 에필로그의 오뚜달 독백과 귀환 준비는 새로 보강한 장면이다. 제2권에 이어질 데몬나이트와 고대 아머슈트 관련 원작 사건은 본권에 미리 확정하거나 소비하지 않았다.
 
 </div>
+
+
+<img src="img/ch12-close.jpg" class="fig">
 
 </div>
 
@@ -4632,6 +4689,7 @@
   function renderChapterData(chapterBlock, bridgeBlock, index) {
     let h1Text = '';
     let kickerHtml = '';
+    let chapterArtOpen = '', chapterArtClose = '';
     const bodyLines = [];
 
     for (let i = 0; i < chapterBlock.lines.length; i++) {
@@ -4646,6 +4704,12 @@
         // Clean internal spec ID from published book chapter headers (keep Appendix F data kicker intact)
         if (bk('labels.kickerStrip', '')) rawK = rawK.replace(new RegExp(bk('labels.kickerStrip', ''), 'i'), '').trim();
         kickerHtml = inlineMd(rawK);
+        continue;
+      }
+      const artMarker = t.match(/^<img\s+src="(img\/ch\d{2}-(open|close)\.jpg)"\s+class="fig"\s*\/?>$/);
+      if (artMarker) {
+        if (artMarker[2] === 'open') chapterArtOpen = artMarker[1];
+        else chapterArtClose = artMarker[1];
         continue;
       }
       bodyLines.push(l);
@@ -4720,6 +4784,8 @@
       isGlossary: isGlossary,
       isTickerGlossary: isTickerGlossary,
       glossaryCoverHtml: glossaryCoverHtml,
+      chapterArtOpen: chapterArtOpen,
+      chapterArtClose: chapterArtClose,
       bridgeHtml: bridgeHtml,
       headerHtml: headerHtml,
       bodyHtml: bodyHtml
@@ -5554,6 +5620,13 @@
     }
   }
 
+  // Book-specific full-page narrative illustrations. Keep source engine untouched.
+  function chapterArtHTML(ch, side) {
+    const src = side === 'open' ? ch.chapterArtOpen : ch.chapterArtClose;
+    const alt = ch.nav + (side === 'open' ? ' · 시작 삽화' : ' · 마감 삽화');
+    return '<img class="chapter-art-image" src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) + '" data-flow-id="' + ch.id + '-art-' + side + '" decoding="async">';
+  }
+
   /* ── Exact Physical-mm DOM Paginator (Screen Page == PDF Page!) ── */
   function paginateAll() {
     applyFormatClasses();
@@ -6213,8 +6286,14 @@
         openNewPage(ch, true);
         temp.innerHTML = ch.bodyHtml;
       } else {
+        if (ch.chapterArtOpen) {
+          finalizeCurrentPage();
+          const ap = createPhysicalPage(pages.length + 1, '', { isCover: true, extraClass: 'cover-sheet chapter-art-sheet', chapterId: ch.id, coverHtml: chapterArtHTML(ch,'open') });
+          pages.push(ap.el);
+          chStartIdx = pages.length - 1;
+        }
         openNewPage(ch, true);
-        chStartIdx = pages.length - 1;
+        if (!ch.chapterArtOpen) chStartIdx = pages.length - 1;
         chapterStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: chStartIdx });
         temp.innerHTML = ch.bridgeHtml + ch.headerHtml + ch.bodyHtml;
       }
@@ -6225,6 +6304,11 @@
       assignFlowIds(flowNodes, s);
       for (let f = 0; f < flowNodes.length; f++) {
         placeFlowNode(flowNodes[f], flowNodes[f + 1] || null, false);
+      }
+      if (ch.chapterArtClose) {
+        finalizeCurrentPage();
+        const ap = createPhysicalPage(pages.length + 1, '', { isCover: true, extraClass: 'cover-sheet chapter-art-sheet', chapterId: ch.id, coverHtml: chapterArtHTML(ch,'close') });
+        pages.push(ap.el);
       }
     }
 
@@ -7533,8 +7617,16 @@
         openMobPage(ch, true);
         temp.innerHTML = ch.bodyHtml;
       } else {
+        let firstIdx;
+        if (ch.chapterArtOpen) {
+          finalizeMobPage();
+          const ap = createMobPage(pages.length + 1, '', { isCover: true, chapterId: ch.id, coverHtml: chapterArtHTML(ch,'open') });
+          ap.el.classList.add('chapter-art-sheet');
+          pages.push(ap.el);
+          firstIdx = pages.length - 1;
+        }
         openMobPage(ch, true);
-        chStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: pages.length - 1 });
+        chStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: ch.chapterArtOpen ? firstIdx : pages.length - 1 });
         temp.innerHTML = ch.bridgeHtml + ch.headerHtml + ch.bodyHtml;
       }
       applyResolvedChartSrcs(temp);
@@ -7544,6 +7636,12 @@
       assignFlowIds(flowNodes, s);
       for (let f = 0; f < flowNodes.length; f++) {
         placeMobNode(flowNodes[f], flowNodes[f + 1] || null, false);
+      }
+      if (ch.chapterArtClose) {
+        finalizeMobPage();
+        const ap = createMobPage(pages.length + 1, '', { isCover: true, chapterId: ch.id, coverHtml: chapterArtHTML(ch,'close') });
+        ap.el.classList.add('chapter-art-sheet');
+        pages.push(ap.el);
       }
     }
 
@@ -9060,7 +9158,7 @@
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 <script>/* 웹책: 열 때와 다시 볼 때 새 판이 있으면 자동으로 새로고침한다. 오프라인이면 아무것도 하지 않는다. */
 (function () {
-  var V = "ttudal-adventure-vol1-v6";
+  var V = "ttudal-adventure-vol1-v7";
   var busy = false;
   function reloadNow() { location.reload(); }
   function apply(v) {

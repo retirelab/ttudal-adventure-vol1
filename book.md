@@ -34,6 +34,8 @@
 
 <p class="kicker">어디로 가든, 우리는 다섯이다.</p>
 
+<img src="img/ch01-open.jpg" class="fig">
+
 <img src="img/departure.jpg" class="fig">
 <p class="cap">AI 삽화 · 다섯 친구의 출정</p>
 
@@ -111,6 +113,9 @@
 
 </div>
 
+
+<img src="img/ch01-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -118,6 +123,8 @@
 # 1장 · 흑룡과 백룡
 
 <p class="kicker">다섯 친구가 처음 마주한 빛과 어둠.</p>
+
+<img src="img/ch02-open.jpg" class="fig">
 
 <img src="img/white-dragon.jpg" class="fig">
 <p class="cap">AI 콘셉트 삽화 · 백룡의 모습</p>
@@ -247,6 +254,9 @@
 
 </div>
 
+
+<img src="img/ch02-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -254,6 +264,8 @@
 # 2장 · 별을 향한 모험
 
 <p class="kicker">무지개 너머에 있을지도 모르는 백룡.</p>
+
+<img src="img/ch03-open.jpg" class="fig">
 
 <img src="img/star-horizon.jpg" class="fig">
 <p class="cap">AI 콘셉트 삽화 · 별을 향한 친구들의 여정</p>
@@ -331,6 +343,9 @@
 
 </div>
 
+
+<img src="img/ch03-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -338,6 +353,8 @@
 # 3장 · 미로스 행성
 
 <p class="kicker">길을 잃은 숲에서 다섯 친구는 첫 시험을 만난다.</p>
+
+<img src="img/ch04-open.jpg" class="fig">
 
 ## 나무들 사이로
 
@@ -426,6 +443,9 @@
 
 </div>
 
+
+<img src="img/ch04-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -433,6 +453,8 @@
 # 4장 · 창공의 드릴
 
 <p class="kicker">스플래시아의 바람, 그리고 뚜돌핀의 결심.</p>
+
+<img src="img/ch05-open.jpg" class="fig">
 
 ## 스플래시아의 사냥꾼
 
@@ -557,6 +579,9 @@
 
 </div>
 
+
+<img src="img/ch05-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -564,6 +589,8 @@
 # 5장 · 번개의 행성
 
 <p class="kicker">플라즈니아, 빛나는 털과 검은 흔적.</p>
+
+<img src="img/ch06-open.jpg" class="fig">
 
 <img src="img/thunder-dragon.jpg" class="fig">
 <p class="cap">AI 콘셉트 삽화 · 번개의 뇌룡</p>
@@ -701,6 +728,9 @@
 
 </div>
 
+
+<img src="img/ch06-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -708,6 +738,8 @@
 # 6장 · 얼어붙은 세계
 
 <p class="kicker">아이스랜드의 추위 앞에서 마법조차 얼어붙다.</p>
+
+<img src="img/ch07-open.jpg" class="fig">
 
 <img src="img/ice-battle.jpg" class="fig">
 <p class="cap">AI 삽화 · 아이스랜드의 빙룡 전투 (여러 순간을 함께 표현한 장면)</p>
@@ -803,6 +835,9 @@
 
 </div>
 
+
+<img src="img/ch07-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -810,6 +845,8 @@
 # 7장 · 불꽃의 대전투
 
 <p class="kicker">이그닉스에서는 얼음의 해답이 통하지 않았다.</p>
+
+<img src="img/ch08-open.jpg" class="fig">
 
 <img src="img/fire-dragon.jpg" class="fig">
 <p class="cap">AI 콘셉트 삽화 · 불꽃의 화룡</p>
@@ -901,6 +938,9 @@
 
 </div>
 
+
+<img src="img/ch08-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -908,6 +948,8 @@
 # 8장 · 백룡의 마음
 
 <p class="kicker">용들의 사체, 부서진 흔적, 그리고 집을 잃은 백룡.</p>
+
+<img src="img/ch09-open.jpg" class="fig">
 
 해가 기울 무렵, 다섯 친구는 수레 하나를 끌고 거친 길을 지나고 있었다. 수레에는 얼마 전 발견한 화룡의 사체가 실려 있었다. 무거운 짐을 맡게 된 사람은 가위바위보에서 진 오뚜달이었다.
 
@@ -1020,6 +1062,9 @@
 
 </div>
 
+
+<img src="img/ch09-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -1027,6 +1072,8 @@
 # 9장 · 검은 그림자
 
 <p class="kicker">아무 공격도 통하지 않는 적. 단 하나의 예외는 빛이었다.</p>
+
+<img src="img/ch10-open.jpg" class="fig">
 
 보금자리가 파괴된 뒤, 다섯 친구는 검은 그림자의 흔적을 따라 다시 황야로 나섰다. 어젯밤 내내 바람이 불었는데도, 땅에는 거대한 발톱 자국과 검게 타 버린 자국이 남아 있었다. 뚜칸은 날아올라 주변을 살피고, 현뚜달은 지면에 새겨진 흔적을 살폈다.
 
@@ -1102,6 +1149,9 @@
 
 </div>
 
+
+<img src="img/ch10-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -1109,6 +1159,8 @@
 # 10장 · 신의 무기
 
 <p class="kicker">달빛 속에서 깨어난 성창.</p>
+
+<img src="img/ch11-open.jpg" class="fig">
 
 ## 다섯 갈래의 수색
 
@@ -1230,6 +1282,9 @@
 
 </div>
 
+
+<img src="img/ch11-close.jpg" class="fig">
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -1237,6 +1292,8 @@
 # 에필로그 · 새로운 운명의 시작
 
 <p class="kicker">별빛은 아직 꺼지지 않았다.</p>
+
+<img src="img/ch12-open.jpg" class="fig">
 
 플라즈니아의 밤하늘에는 별이 가득했다. 오뚜달은 달빛 성창을 들고 가공점으로 돌아갈 길을 바라보았다.
 
@@ -1267,6 +1324,9 @@
 - 이 에필로그의 오뚜달 독백과 귀환 준비는 새로 보강한 장면이다. 제2권에 이어질 데몬나이트와 고대 아머슈트 관련 원작 사건은 본권에 미리 확정하거나 소비하지 않았다.
 
 </div>
+
+
+<img src="img/ch12-close.jpg" class="fig">
 
 </div>
 
