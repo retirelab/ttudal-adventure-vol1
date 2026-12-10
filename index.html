@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#101a30">
+<meta name="webbook-engine" content="2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1379,7 +1380,10 @@
     background: var(--surface-white);
     border: 0.5pt solid var(--rule);
   }
-  figure.fig-box img.fig { display: block; width: 100%; height: auto; }
+  figure.fig-box img.fig { display: block; width: 100%; height: auto; object-fit: contain; }
+  /* 장 시작·끝 전면 그림: 한 화면(한 쪽)을 통째로, 비율 유지 */
+  .book-page.cover-sheet.chapter-art-sheet, .mob-page.mob-cover.chapter-art-sheet { padding: 0 !important; background: #101a30 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow: hidden; }
+  .chapter-art-sheet > .chapter-art-image { width: 100%; height: 100%; display: block; object-fit: contain; object-position: center; flex: 1 1 0; min-height: 0; min-width: 0; } /* 삽화는 늘 원래 비율: 그림을 불러오면 aspect-ratio:auto가 그림 자체 비율을 따른다 */
   figure.fig-box figcaption.cap {
     margin-top: 1.5mm;
     font-family: var(--font-sans);
@@ -1815,8 +1819,8 @@
   .mob-tap-toast {
     position: fixed;
     left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)); /* JS가 아래 도구막대 높이에 맞춰 다시 정함. 표지 제목을 가리지 않게 가운데에 두지 않는다 */
+    transform: translateX(-50%);
     background: rgba(19, 46, 36, 0.9);
     color: #FDE047;
     padding: 8px 15px;
@@ -2066,6 +2070,19 @@
     background: #F4F2EC;
     border-color: #36453E;
   }
+  .no-zoom-hint figure.fig-box::after { display: none !important; }
+  /* 그림 배치(D안, 12-09): 장면 = 글 폭 가득 / 글 옆 = 오른쪽 30% / 인물 = 동그랗게 / 띠 그림 = 가운데 */
+  figure.fig-box.fig-side { float: right; width: 30%; margin: 4px 0 8px 14px !important; padding: 0 !important; background: none !important; border: 0 !important; }
+  figure.fig-box.fig-side img.fig, .mob-body figure.fig-box.fig-side img { display: block; width: 100% !important; max-width: 100% !important; max-height: none !important; height: auto; margin: 0 !important; border-radius: 8px; }
+  figure.fig-box.fig-portrait img.fig, .mob-body figure.fig-box.fig-portrait img { aspect-ratio: 1 / 1 !important; object-fit: cover; object-position: center 25%; border-radius: 50%; }
+  figure.fig-box.fig-side figcaption.cap, .mob-body figure.fig-box.fig-side figcaption.cap { text-align: center; font-size: 11px; margin-top: 4px; }
+  figure.fig-box.fig-side::after, figure.fig-box.fig-banner::after { display: none !important; }
+  figure.fig-box.fig-banner { padding: 0 !important; background: none !important; border: 0 !important; text-align: center; }
+  figure.fig-box.fig-banner img.fig, .mob-body figure.fig-box.fig-banner img { width: auto !important; max-width: 100%; margin: 0 auto; }
+  .story-book figure.fig-box.fig-scene { padding: 0 !important; background: none !important; border: 0 !important; }
+  .story-book figure.fig-box.fig-scene img.fig { border-radius: 6px; }
+  .mob-body::after, .page-body-slot::after { content: ''; display: block; clear: both; }
+  .sec-h2, .sec-h3 { clear: both; }
   .mob-body figure.fig-box::after {
     content: '눌러서 크게 보기';
     position: absolute;
@@ -2318,6 +2335,31 @@
     border-top: 1px solid rgba(255, 255, 255, 0.14);
   }
 
+  /* ── 엔진 2판: 화면 맞춤 읽기 (판형은 인쇄·PDF 전용) ──
+     읽기 모드는 화면 폭에 맞춰 글을 다시 흘린다. 넓은 화면에서도 한 줄이 너무 길지 않게
+     글 폭(--m-measure)에 상한을 두고 남는 폭은 양옆 여백으로 쓴다. 글자 크기는 JS가 화면에 맞춰 정한다. */
+  /* 폭은 본문 글자 크기(--m-size) 기준으로 한 번만 계산해 머리글·본문·쪽번호가 같은 폭을 쓴다(em으로 두면 글씨가 작은 머리글이 더 좁아짐). */
+  .mobile-reader { --m-measure: calc(var(--m-size) * 36); }
+  .mob-head, .mob-body, .mob-foot {
+    padding-left: max(var(--m-px), env(safe-area-inset-left, 0px), calc((100% - var(--m-measure)) / 2));
+    padding-right: max(var(--m-px), env(safe-area-inset-right, 0px), calc((100% - var(--m-measure)) / 2));
+  }
+  @media (min-width: 600px) and (min-height: 521px) {
+    body .mobile-reader[class*="mob-style"] { --m-px: 32px; }
+    .mob-body { padding-top: 22px; padding-bottom: 16px; }
+    .mob-head, .mob-foot { font-size: 12.5px; }
+    .mob-btn, .mob-sel { font-size: 14px; min-height: 40px; padding: 7px 12px; }
+    #mob-font-val, #mob-page-label { font-size: 14px !important; }
+    .mob-top, .mob-bot {
+      padding-left: max(10px, calc((100% - 960px) / 2));
+      padding-right: max(10px, calc((100% - 960px) / 2));
+    }
+    .mob-page.mob-cover .cover-title { font-size: clamp(28px, 4.6vmin, 46px); }
+    .mob-page.mob-cover .cover-center { width: min(100%, 36em); }
+    .mob-page.mob-cover .cover-sub { font-size: clamp(15px, 2.1vmin, 21px); max-width: min(92%, 30em); margin-left: auto; margin-right: auto; }
+    .mob-page.mob-cover .cover-app-icon { width: clamp(78px, 11vmin, 120px); height: clamp(78px, 11vmin, 120px); border-radius: 22px; }
+  }
+
   /* ── Print / Save as PDF: Exact 1:1 with Paginated Master Pages! ── */
   @media print {
     .mobile-reader,
@@ -2415,12 +2457,10 @@
 .toolbar-controls button.on,.toolbar-controls button.print-btn,.mob-btn.on,.reader-bar button:hover:not(:disabled){border-color:#E9DBAE}.toolbar-controls button.print-btn:hover{background:#E9DBAE}.paginate-spinner{border-top-color:#E9DBAE}
 :root{--font-serif-title:'Noto Serif KR', serif}</style>
 <style>:root{--forest:#263d73;--forest-dark:#101a30;--canary:#A8834A;--canary-bright:#D4B97A;--canary-soft:#F6F1E4;--accent-soft:#ECEFF7;--paper:#F7F6F2;--ink:#1F2230}</style>
-<style id="ttudal-chapter-art-style">
-.book-page.cover-sheet[data-chapter-id="sec-cover"], .mob-page.mob-cover[data-chapter-id="sec-cover"] {background:#07132d url("img/cover-vol1.jpg") center center / contain no-repeat !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
-.book-page.cover-sheet[data-chapter-id="sec-cover"] > .cover-frame, .mob-page.mob-cover[data-chapter-id="sec-cover"] > .cover-frame {opacity:0;}
-.book-page.cover-sheet.chapter-art-sheet,.mob-page.mob-cover.chapter-art-sheet {padding:0!important;background:#101a30!important; -webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden;}
-.chapter-art-sheet > .chapter-art-image {width:100%;height:100%;display:block;object-fit:contain;object-position:center;flex:1 1 0;min-height:0;min-width:0;}
-</style>
+<style id="book-cover-image">.book-page.cover-sheet[data-chapter-id="sec-cover"], .mob-page.mob-cover[data-chapter-id="sec-cover"]{background:#07132d url("img/cover-vol1.jpg") center center / contain no-repeat !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.book-page.cover-sheet[data-chapter-id="sec-cover"] > .cover-frame, .mob-page.mob-cover[data-chapter-id="sec-cover"] > .cover-frame{opacity:0;}</style>
+<meta property="og:type" content="book">
+<meta property="og:title" content="뚜달이들의 모험기: 백룡을 찾아서">
+<meta property="og:description" content="오뚜달, 지뚜달, 현뚜달, 뚜돌핀, 뚜칸이 백룡의 흔적을 쫓으며 우주와 여러 행성을 넘나드는 판타지 SF 모험 소설 제1권">
 </head>
 <body class="fmt-shinguk">
 
@@ -2444,7 +2484,7 @@
       <button type="button" id="btn-view-single" data-view="single">한 쪽씩</button>
       <button type="button" id="btn-view-spread" data-view="spread">두 쪽 펼침</button>
     </div>
-    <button type="button" id="btn-reading-mode" title="휴대폰·세로 전용 읽기 모드로 전환">읽기 모드</button>
+    <button type="button" id="btn-reading-mode" title="화면 크기에 맞춰 글자·줄 길이·표를 바꾸는 읽기 모드로 전환">읽기 모드</button>
     <button type="button" id="btn-ticker-toggle" class="on" title="본문 사전 링크 켜기/끄기">사전 링크: 켬</button>
     <select id="print-size" aria-label="판형 선택">
       <option value="shinguk">판형: 신국판 152×225mm</option>
@@ -2501,7 +2541,7 @@
 </section>
 
 <!-- Mobile Dedicated Reflow Reading Mode (< 600px, True 1:1 Native Pixels, Default: 시안 1 명조 17px + 효과 2 밀기) -->
-<section class="mobile-reader mob-style-1" id="mobile-reader" aria-label="휴대폰 읽기 모드">
+<section class="mobile-reader mob-style-1" id="mobile-reader" aria-label="화면 맞춤 읽기 모드">
   <div class="mob-top" id="mob-top">
     <div class="mob-row">
       <select class="mob-sel" id="mob-chapter-nav" aria-label="장 이동" style="flex:1; min-width:0;"></select>
@@ -2513,10 +2553,10 @@
     <div class="mob-drawer" id="mob-drawer">
       <div class="mob-row">
         <select class="mob-sel" id="mob-style-sel" aria-label="읽기 스타일" style="flex:1;">
-          <option value="mob-style-1" selected>스타일: 1. 명조 17px (기본)</option>
-          <option value="mob-style-2">스타일: 2. 고딕 16px (정보량)</option>
-          <option value="mob-style-3">스타일: 3. 명조 18px (눈 편함)</option>
-          <option value="mob-style-4">스타일: 4. 고딕 17px (다크)</option>
+          <option value="mob-style-1" selected>스타일: 1. 명조 (기본)</option>
+          <option value="mob-style-2">스타일: 2. 고딕 (정보량)</option>
+          <option value="mob-style-3">스타일: 3. 명조 크게 (눈 편함)</option>
+          <option value="mob-style-4">스타일: 4. 고딕 (다크)</option>
         </select>
         <select class="mob-sel" id="mob-fx-sel" aria-label="넘김 효과" style="flex:1;">
           <option value="none">넘김: 1. 효과 없음</option>
@@ -2527,7 +2567,7 @@
       </div>
       <div class="mob-row">
         <button type="button" class="mob-btn on" id="mob-btn-ticker-toggle" style="flex:1;">사전 링크: 켬</button>
-        <button type="button" class="mob-btn" id="mob-btn-print-view" style="flex:1;">판형 보기</button>
+        <button type="button" class="mob-btn" id="mob-btn-print-view" style="flex:1;" title="인쇄·PDF와 같은 쪽 모양으로 보기">판형 보기 (인쇄 모양)</button>
       </div>
       <div class="mob-row">
         <button type="button" class="mob-btn" id="mob-btn-diag" style="flex:1;">사양·쪽 정보</button>
@@ -2588,7 +2628,7 @@
 
 <p class="sub">원작 뚜달이 세계관을 바탕으로 다시 엮은 판타지 SF 모험 소설 제1권</p>
 
-<p class="note">원작 세계관과 주요 사건을 유지하고, 빈 장면의 묘사와 연결은 보강했습니다. 새로 보강한 내용은 각 장 끝의 AI 보강 메모에서 확인할 수 있습니다.</p>
+<p class="note">원작 세계관과 주요 사건을 바탕으로 엮었습니다.</p>
 
 </div>
 
@@ -2610,6 +2650,8 @@
 - **에필로그** 새로운 운명의 시작
 - **부록** 등장인물과 세계관 사전
 
+<p class="note">이 책의 그림은 AI로 만들었습니다.</p>
+
 </div>
 
 <div class="chapter" markdown="1">
@@ -2621,12 +2663,10 @@
 <img src="img/ch01-open.jpg" class="fig">
 
 <img src="img/departure.jpg" class="fig">
-<p class="cap">AI 삽화 · 다섯 친구의 출정</p>
-
-
+<p class="cap">모험을 떠나는 다섯 친구</p>
 
 <img src="img/star-village.jpg" class="fig">
-<p class="cap">AI 콘셉트 삽화 · 뚜달마을을 상상한 풍경</p>
+<p class="cap">별빛 아래 펼쳐진 뚜달마을</p>
 
 뚜달마을의 아침은 오뚜달이 웃는 소리로 시작되곤 했다. 피자가게의 어린 사장인 그는 오늘도 바쁜 얼굴로 문을 열었다. 하지만 가게 앞을 지나는 친구에게 손을 흔들다가 금세 일하던 것을 잊어버렸다.
 
@@ -2688,18 +2728,6 @@
 
 다섯 친구가 동시에 외쳤다.
 
-<div class="summary" markdown="1">
-
-### AI 보강 메모
-
-- 출처: 「오뚜달과 친구들」 및 「창공의 드릴, 회오리의 노래」. 다섯 친구의 종족·성격·취향과 드래곤 종류는 원작 설정을 따랐다.
-- 마을의 아침, 피자가게 앞 대화와 첫 출발 장면은 도입을 위해 새로 썼다.
-
-</div>
-
-
-<img src="img/ch01-close.jpg" class="fig">
-
 </div>
 
 <div class="chapter" markdown="1">
@@ -2711,7 +2739,7 @@
 <img src="img/ch02-open.jpg" class="fig">
 
 <img src="img/white-dragon.jpg" class="fig">
-<p class="cap">AI 콘셉트 삽화 · 백룡의 모습</p>
+<p class="cap">눈부신 빛을 두른 백룡</p>
 
 ## 어둠의 날개
 
@@ -2827,20 +2855,6 @@
 
 이번에는 오뚜달도 쉽게 웃지 못했다.
 
-<div class="summary" markdown="1">
-
-### AI 보강 메모
-
-- 5차 보강: 화룡·수룡·뇌룡·빙룡의 첫 전투를 세부 장면으로 펼치고 동료 간 대화를 보강했다. 기존 승패와 기술은 유지했다.
-
-- 출처: 「창공의 드릴, 회오리의 노래」. 흑룡 봉인, 백룡의 죽은 척, 꼬리를 자른 뚜돌핀, 지뚜달의 치유, 네 드래곤 전투 및 인공위성 소식을 유지했다.
-- 전투의 배치와 대사, 먼지·빛·바람 묘사를 보강했다.
-
-</div>
-
-
-<img src="img/ch02-close.jpg" class="fig">
-
 </div>
 
 <div class="chapter" markdown="1">
@@ -2852,7 +2866,7 @@
 <img src="img/ch03-open.jpg" class="fig">
 
 <img src="img/star-horizon.jpg" class="fig">
-<p class="cap">AI 콘셉트 삽화 · 별을 향한 친구들의 여정</p>
+<p class="cap">먼 별을 바라보는 다섯 친구</p>
 
 ## 다시 나타난 흑룡
 
@@ -2917,18 +2931,6 @@
 지뚜달이 웃었다. 뚜돌핀도 함께 웃었다. 현뚜달은 잠시 웃다가 다시 고개를 들었다. 별빛 너머에 백룡이 있다는 말은 이제 친구들에게 막연한 전설이 아니었다.
 
 무엇보다 먼저, 여러 행성에 남은 백룡의 흔적을 찾아야 했다. 다섯 친구의 새로운 원정이 시작되었다.
-
-<div class="summary" markdown="1">
-
-### AI 보강 메모
-
-- 출처: 「처음부터 전부다 포함 되게 만들어줘」의 해골 기사, 알에서 깨어난 흑룡, 스페이스 슈퍼노바 캐슬 및 무지개 연결 구상.
-- 우주 원정의 준비 대화와 장 사이 연결은 편집상 보강했다. 무지개 다리의 실제 작동 방법은 원작에서 설명되지 않아 확정하지 않았다.
-
-</div>
-
-
-<img src="img/ch03-close.jpg" class="fig">
 
 </div>
 
@@ -3017,18 +3019,6 @@
 “형, 일단 저 풍룡부터!”
 
 다른 친구들도 달려왔다. 다섯 명이 다시 모였지만, 이번 상대는 킹코브라와는 비교할 수 없을 정도로 강한 바람을 일으키고 있었다.
-
-<div class="summary" markdown="1">
-
-### AI 보강 메모
-
-- 출처: 「처음부터 전부다 포함 되게 만들어줘」. 미로스에서 길을 잃은 사건과 킹코브라 협공, 망고 세 개, 해골 기사 및 풍룡 출현을 유지했다.
-- 미로스의 상세 풍경과 전투의 구체적인 협력 동작은 원작에 없는 묘사 보강이다.
-
-</div>
-
-
-<img src="img/ch04-close.jpg" class="fig">
 
 </div>
 
@@ -3152,20 +3142,6 @@
 
 친구들은 다시 웃음을 터뜨렸다. 그러나 다음 행성에서 그들을 기다리는 것은 이 싸움보다도 더 불길한 수수께끼였다.
 
-<div class="summary" markdown="1">
-
-### AI 보강 메모
-
-- 5차 보강: 사냥꾼에게 무기를 빌린 직후의 반응을 보강하고, 원작의 사냥꾼 대사를 뚜돌핀의 기억과 연결했다.
-
-- 출처: 「처음부터 전부다 포함 되게 만들어줘」의 풍룡·두 감정의 대결 및 「창공의 드릴, 회오리의 노래」의 기술 설정.
-- 뚜돌핀의 삼촌에 관한 원작 대사를 유지했으나 자세한 과거사는 지어내지 않았다. 전투 중 감정과 협력 묘사는 보강했다.
-
-</div>
-
-
-<img src="img/ch05-close.jpg" class="fig">
-
 </div>
 
 <div class="chapter" markdown="1">
@@ -3177,7 +3153,7 @@
 <img src="img/ch06-open.jpg" class="fig">
 
 <img src="img/thunder-dragon.jpg" class="fig">
-<p class="cap">AI 콘셉트 삽화 · 번개의 뇌룡</p>
+<p class="cap">사막 하늘에 포효하는 뇌룡</p>
 
 ## 사막의 두 가지 털
 
@@ -3301,20 +3277,6 @@
 
 드래곤을 하나씩 쓰러뜨리는 것만이 이 모험의 목적은 아니게 되었다. 누군가 강력한 드래곤들을 사냥하고 있었다. 그 이유를 모르는 한, 백룡 또한 안전하다고 할 수 없었다.
 
-<div class="summary" markdown="1">
-
-### AI 보강 메모
-
-- 5차 보강: 두 털의 차이, 현뚜달의 격려, 뚜돌핀의 허리케인 사용 등 대화 요약에 있는 장면을 복원하고 대사를 보강했다.
-
-- 출처: 「뚜달이들의 대화 내용 요약」 4~94번. 물 속성 창, 빛나는 털, 뚜돌핀의 죽은 척, 수면가스, 검은 존재, 여섯 흔적과 화룡 사체 발견을 유지했다.
-- 수면가스 등은 원작의 가상 능력이다. 공격 방식의 현실적 제조법이나 새 설정은 추가하지 않았다.
-
-</div>
-
-
-<img src="img/ch06-close.jpg" class="fig">
-
 </div>
 
 <div class="chapter" markdown="1">
@@ -3326,7 +3288,7 @@
 <img src="img/ch07-open.jpg" class="fig">
 
 <img src="img/ice-battle.jpg" class="fig">
-<p class="cap">AI 삽화 · 아이스랜드의 빙룡 전투 (여러 순간을 함께 표현한 장면)</p>
+<p class="cap">얼음 골짜기에서 빙룡과 맞서는 친구들</p>
 
 
 
@@ -3410,18 +3372,6 @@
 
 아이들의 웃음소리가 얼음 골짜기를 채웠다. 아이스랜드에서의 전투는 그들에게 드래곤마다 힘의 근원이 다를 수 있다는 사실을 알려 주었다. 그러나 다음에 만날 화룡은 그 교훈만으로 상대하기에는 훨씬 까다로운 적이었다.
 
-<div class="summary" markdown="1">
-
-### AI 보강 메모
-
-- 출처: 「처음부터 전부다 포함 되게 만들어줘」의 진화한 빙룡 이야기. 털옷, 보물상자, 뚜돌핀 구조, 화염 메테오와 치유의 실패, 뿔 파괴, 레인보우 캐논을 유지했다.
-- 제5장과의 정확한 시간 관계가 원문에서 확인되지 않아 행성 원정 중의 회상으로 배치했다. 보물상자 내용물은 확인되지 않아 쓰지 않았다.
-
-</div>
-
-
-<img src="img/ch07-close.jpg" class="fig">
-
 </div>
 
 <div class="chapter" markdown="1">
@@ -3433,7 +3383,7 @@
 <img src="img/ch08-open.jpg" class="fig">
 
 <img src="img/fire-dragon.jpg" class="fig">
-<p class="cap">AI 콘셉트 삽화 · 불꽃의 화룡</p>
+<p class="cap">화산 불길 속의 화룡</p>
 
 ## 부채가 타 버렸다
 
@@ -3510,20 +3460,6 @@
 이 두 사건 사이에 무슨 일이 있었는지는 아직 밝혀지지 않았다. 다섯 친구에게 한 가지 분명한 사실은 있었다. 드래곤들의 죽음 뒤에는 더 큰 수수께끼가 숨어 있다는 것이었다.
 
 그들이 이제 찾아야 할 것은 또 하나의 드래곤의 약점이 아니었다. 드래곤들을 위협하고 있는 검은 존재의 정체였다.
-
-<div class="summary" markdown="1">
-
-### AI 보강 메모
-
-- 5차 보강: 화룡과 행성 환경의 관계에 대한 대화를 추가했다. 이는 인물의 추측이며 약점의 정답이 아니다.
-
-- 출처: 「처음부터 전부다 포함 되게 만들어줘」의 화룡과 대전투 및 「뚜달이들의 대화 내용 요약」 마지막 부분.
-- 화룡 전투의 결말은 원작에서 중단되어 있다. 임의로 승패나 사망 원인을 만들어내지 않고 기록 사이의 공백을 명시했다. 이 장은 제6장에 이어지는 회상이다.
-
-</div>
-
-
-<img src="img/ch08-close.jpg" class="fig">
 
 </div>
 
@@ -3618,7 +3554,7 @@
 
 
 <img src="img/white-dragon-home.jpg" class="fig">
-<p class="cap">AI 삽화 · 백룡의 보금자리 (원작 장면을 바탕으로 한 상징적 재구성)</p>
+<p class="cap">새 보금자리에서 쉬는 백룡과 친구들</p>
 
 하지만 평화는 오래가지 않았다.
 
@@ -3633,21 +3569,6 @@
 "이번엔 정말 그냥 못 넘어가."
 
 그날 밤, 다섯 친구는 무너진 보금자리 앞에 서서 같은 결심을 했다. 백룡의 진짜 적이 누구인지, 그리고 그 검은 그림자가 왜 드래곤들을 노리는지 반드시 밝혀내겠다고.
-
-<div class="summary" markdown="1">
-
-### AI 보강 메모
-
-- 5차 보강: 가공점의 생각 레이더 완성 및 항의 대사를 복원했다. 현뚜달이 몰래 보금자리를 마련하는 원작 흐름과 충돌하던 대사를 제거했다.
-
-- 화룡·수룡·풍룡의 사체 조사, 검은 그림자 촬영, 생각 레이더, 백룡 보금자리 제작과 파괴는 원작 문서 내용을 따라 소설 형식으로 연결했습니다.
-- 출처: 「뚜달이모험 5.27」 제1절. 원작대로 현뚜달이 몰래 집을 만들고 과일로 백룡을 유인하는 장면을 유지했다.
-- 대화와 감정, 풍경 묘사를 보강했다. 검은 그림자의 정체는 확정하지 않았다.
-
-</div>
-
-
-<img src="img/ch09-close.jpg" class="fig">
 
 </div>
 
@@ -3670,7 +3591,7 @@
 
 
 <img src="img/shadow-battle.jpg" class="fig">
-<p class="cap">AI 삽화 · 검은 그림자와 빛의 힘 (보금자리 파괴와 전투를 합성한 상징적 장면)</p>
+<p class="cap">검은 그림자 앞에서 빛의 힘을 모으는 다섯 친구</p>
 
 검은 그림자는 오래지 않아 모습을 드러냈다. 산등성이 위에 서 있던 그것은 친구들이 다가오자 천천히 날개를 펼쳤다. 빛을 거의 삼켜 버릴 듯한 검은 비늘 아래로, 망가져 가는 살점과 흉터가 드러나 있었다. 그 모습은 친구들에게 불길한 느낌을 주었다.
 
@@ -3723,18 +3644,6 @@
 "그럼 찾자! 어디 있든 찾아내면 되잖아!"
 
 다섯 친구는 각자 단서를 찾기 위해 흩어지기로 했다. 오뚜달은 플라즈니아로, 지뚜달은 아이스랜드로, 현뚜달과 뚜돌핀은 스플래시아로, 뚜칸은 오래된 유적으로 향하기로 했다. 그렇게 해서 검은 그림자를 막기 위한 첫 번째 수색이 시작되었다.
-
-<div class="summary" markdown="1">
-
-### AI 보강 메모
-
-- 검은 그림자와의 1차 전투, 빛 공격만 통한다는 사실, 신의 무기를 찾기로 하는 결정은 원작 흐름을 유지했습니다.
-- 출처: 「뚜달이모험 5.27」 제2~3절. 전투의 묘사와 회의 장면, 감정선은 소설 형식으로 보강했다.
-
-</div>
-
-
-<img src="img/ch10-close.jpg" class="fig">
 
 </div>
 
@@ -3811,7 +3720,7 @@
 빛나는 창이 모습을 드러냈다.
 
 <img src="img/moonlight-spear.jpg" class="fig">
-<p class="cap">AI 삽화 · 달빛 성창의 발견 (친구들의 모습은 상징적 연출)</p>
+<p class="cap">달빛 속에서 깨어난 달빛 성창</p>
 
 
 
@@ -3855,20 +3764,6 @@
 
 그는 별빛이 내려앉은 길을 돌아보았다. 세상을 지키겠다는 약속은 이제 장난이 아니었다.
 
-<div class="summary" markdown="1">
-
-### AI 보강 메모
-
-- 5차 보강: 친구들이 서로 작별하고 각자의 길로 나서는 대화를 추가했다. 다른 친구들의 수색 결과는 확정하지 않았다.
-
-- 출처: 「뚜달이모험 5.27」 제3절 신의 무기. 수색 지역, 돌받침, 오후 9시와 8시간 대기, 말하는 달빛 성창, 다섯 신과 세상을 지키자는 대사를 유지했다.
-- 오뚜달의 고독과 결심, 사막의 밤 묘사는 보강했다. 다른 친구들의 수색 결과와 다섯 신의 정체는 원작에 확인되지 않아 다음 권의 여운으로 남겼다.
-
-</div>
-
-
-<img src="img/ch11-close.jpg" class="fig">
-
 </div>
 
 <div class="chapter" markdown="1">
@@ -3899,16 +3794,7 @@
 
 그의 발걸음이 다시 빨라졌다. 밤하늘 아래로 길이 이어졌다. 다음 모험은 이미 시작되고 있었다.
 
-**제1권 끝 — 제2권에서 계속**
-
-<div class="summary" markdown="1">
-
-### AI 보강 메모
-
-- 이 에필로그의 오뚜달 독백과 귀환 준비는 새로 보강한 장면이다. 제2권에 이어질 데몬나이트와 고대 아머슈트 관련 원작 사건은 본권에 미리 확정하거나 소비하지 않았다.
-
-</div>
-
+<p style="text-align:center;margin-top:1.4em"><strong>제1권 끝 — 제2권에서 계속</strong></p>
 
 <img src="img/ch12-close.jpg" class="fig">
 
@@ -3938,7 +3824,7 @@
 ## 오뚜달 · 장난기 많은 수달
 
 <img src="img/ottudal-animation.jpg" class="fig">
-<p class="cap">오뚜달 — 승인 디자인을 바탕으로 한 AI 콘셉트 시안</p>
+<p class="cap">장난기 많은 수달 오뚜달</p>
 
 - 웃음이 많고 장난을 좋아하는 다섯 친구의 핵심 멤버.
 - 힘든 일도 투덜거리며 결국 해내는 타입이다.
@@ -3947,7 +3833,7 @@
 ## 지뚜달 · 다정한 춤꾼 수달
 
 <img src="img/jittudal-animation.jpg" class="fig">
-<p class="cap">승인된 AI 캐릭터 시안 · 토끼 옷을 입은 갈색 수달</p>
+<p class="cap">토끼 옷을 입은 갈색 수달 지뚜달</p>
 
 - 친구들이 웃으면 함께 웃고, 조용한 분위기에서는 함께 차분해지는 수달.
 - 토끼 옷을 입은 갈색 수달이다. 흰색 토끼 후드와 분홍색 주머니, 당근 장식이 특징이며, 편식을 잘 하지 않는다.
@@ -3956,7 +3842,7 @@
 ## 현뚜달 · 차분한 탐색가
 
 <img src="img/hyunttudal-animation.jpg" class="fig">
-<p class="cap">현뚜달 — 승인 디자인을 바탕으로 한 AI 콘셉트 시안</p>
+<p class="cap">차분한 탐색가 현뚜달</p>
 
 - 아주 차분하고 탐험과 탐색을 좋아하는 인물.
 - 다섯 친구의 리더 역할을 자주 맡으며, 생각 레이더 등 판단력과 통찰력이 뛰어나다.
@@ -3965,7 +3851,7 @@
 ## 뚜돌핀 · 활발한 돌고래 전사
 
 <img src="img/ttudolphin-animation.jpg" class="fig">
-<p class="cap">뚜돌핀 — 승인 디자인을 바탕으로 한 AI 콘셉트 시안</p>
+<p class="cap">활발한 돌고래 전사 뚜돌핀</p>
 
 - 수영을 좋아하고 지치지 않는 활발한 돌고래.
 - 돌진과 기동전에서 강하며 분위기를 밝게 만든다.
@@ -3974,7 +3860,7 @@
 ## 뚜칸 · 분주한 하늘 정찰자
 
 <img src="img/ttucan-animation.jpg" class="fig">
-<p class="cap">뚜칸 — 승인 디자인을 바탕으로 한 AI 콘셉트 시안</p>
+<p class="cap">하늘을 정찰하는 투칸 뚜칸</p>
 
 - 일이 생기면 누구보다 분주하게 움직이는 투칸.
 - 비행 능력과 정찰, 원거리 지원에 강점을 가진다.
@@ -4050,13 +3936,13 @@
 - 백룡을 찾아서 및 얼음과 불꽃의 행성 (비공개 원작 문서)
 - 뚜달이모험 5.27 (비공개 원작 문서)
 - 뚜달이들의 대화 내용 요약 (비공개 원작 문서)
-- 사건의 세부 시간 관계는 원작에 빈 곳이 있어 편집상 연결했으며, 아이스랜드·이그닉스 전투는 회상으로 배치했다. 각 장 끝에 AI 보강 메모를 넣었다.
-- 표지 및 본문 콘셉트 삽화는 AI로 만든 시안이다. 원본 캐릭터 사진은 공개하지 않으며 별도 제작 자료로 보존했다.
+- 사건의 세부 시간 관계는 원작에 빈 곳이 있어 편집상 연결했으며, 아이스랜드·이그닉스 전투는 회상으로 배치했다.
+- 원본 캐릭터 사진은 공개하지 않으며 별도 제작 자료로 보존했다.
 
 </div>
 </script>
 <script type="application/json" id="embedded-images">{}</script>
-<script type="application/json" id="book-config">{"id": "ttudal-adventure-vol1", "title": "뚜달이들의 모험기: 백룡을 찾아서", "shortName": "뚜달이 1권", "description": "오뚜달, 지뚜달, 현뚜달, 뚜돌핀, 뚜칸이 백룡의 흔적을 쫓으며 우주와 여러 행성을 넘나드는 판타지 SF 모험 소설 제1권", "theme": {"preset": "night", "vars": {"--forest": "#263d73", "--forest-dark": "#101a30", "--canary": "#A8834A", "--canary-bright": "#D4B97A", "--canary-soft": "#F6F1E4", "--accent-soft": "#ECEFF7", "--paper": "#F7F6F2", "--ink": "#1F2230"}}, "labels": {"runningHead": "뚜달이들의 모험기: 백룡을 찾아서", "mobileHead": "뚜달이들의 모험기"}, "glossary": {"badge": "부록", "navLabel": "부록 · 등장인물과 세계관 사전", "runningTitle": "부록 · 등장인물과 세계관 사전", "toggleLabel": "인물 링크", "refTitle": "{t} 사전 보기", "coverNote": "본문에서 굵은 이름을 누르면 사전으로 이동합니다.", "linksDefaultOn": true}, "brand": {"word": "WEBBOOK", "name": "Webbook Maker", "inTitle": false}, "themeColor": "#101a30"}</script>
+<script type="application/json" id="book-config">{"id": "ttudal-adventure-vol1", "genre": "판타지 소설", "title": "뚜달이들의 모험기: 백룡을 찾아서", "shortName": "뚜달이 1권", "description": "오뚜달, 지뚜달, 현뚜달, 뚜돌핀, 뚜칸이 백룡의 흔적을 쫓으며 우주와 여러 행성을 넘나드는 판타지 SF 모험 소설 제1권", "theme": {"preset": "night", "vars": {"--forest": "#263d73", "--forest-dark": "#101a30", "--canary": "#A8834A", "--canary-bright": "#D4B97A", "--canary-soft": "#F6F1E4", "--accent-soft": "#ECEFF7", "--paper": "#F7F6F2", "--ink": "#1F2230"}}, "labels": {"runningHead": "뚜달이들의 모험기: 백룡을 찾아서", "mobileHead": "뚜달이들의 모험기"}, "glossary": {"badge": "부록", "navLabel": "부록 · 등장인물과 세계관 사전", "runningTitle": "부록 · 등장인물과 세계관 사전", "toggleLabel": "인물 링크", "refTitle": "{t} 사전 보기", "coverNote": "본문에서 굵은 이름을 누르면 사전으로 이동합니다.", "linksDefaultOn": true}, "brand": {"word": "WEBBOOK", "name": "Webbook Maker", "inTitle": false}, "themeColor": "#101a30", "imageSizes": {"img/ch01-open.jpg": [849, 1200], "img/ch02-open.jpg": [849, 1200], "img/ch03-open.jpg": [849, 1200], "img/ch04-open.jpg": [849, 1200], "img/ch05-open.jpg": [849, 1200], "img/ch06-open.jpg": [849, 1200], "img/ch07-open.jpg": [849, 1200], "img/ch08-open.jpg": [849, 1200], "img/ch09-open.jpg": [849, 1200], "img/ch10-open.jpg": [849, 1200], "img/ch11-open.jpg": [849, 1200], "img/ch12-close.jpg": [849, 1200], "img/ch12-open.jpg": [849, 1200], "img/cover-vol1.jpg": [644, 1024], "img/departure.jpg": [1400, 1050], "img/fire-dragon.jpg": [1200, 900], "img/hyunttudal-animation.jpg": [800, 1131], "img/ice-battle.jpg": [1400, 1050], "img/jittudal-animation.jpg": [800, 1131], "img/moonlight-spear.jpg": [1400, 1050], "img/ottudal-animation.jpg": [800, 1131], "img/shadow-battle.jpg": [1400, 1050], "img/star-horizon.jpg": [1200, 900], "img/star-village.jpg": [1120, 840], "img/thunder-dragon.jpg": [1200, 900], "img/ttucan-animation.jpg": [800, 1131], "img/ttudolphin-animation.jpg": [800, 1131], "img/white-dragon-home.jpg": [1400, 1050], "img/white-dragon.jpg": [1200, 900]}}</script>
 
 <script>
 (function () {
@@ -4075,6 +3961,13 @@
     return v == null ? dflt : v;
   }
   function reEsc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  // 그림의 "눌러서 크게 보기" 표시: 실용서(차트·도표)는 보이고, 소설·동화·에세이 같은 이야기책은 숨긴다.
+  // 누르면 크게 보는 기능은 그대로 둔다. book.json "genre"로 정하고, "figures": {"zoomHint": true/false}로 덮어쓸 수 있다.
+  (function () {
+    const story = /소설|동화|에세이|수필|판타지|그림책|시집|novel|fiction|essay/i.test(String(bk('genre', '')));
+    if (bk('figures.zoomHint', !story) === false) document.documentElement.classList.add('no-zoom-hint');
+    if (story) document.documentElement.classList.add('story-book');
+  })();
   function tpl(s, vars) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : ''; }); }
   const rawSource = document.getElementById('book-source').textContent.replace(/\r\n/g, '\n');
   let EMBEDDED_IMAGES = {};
@@ -4086,6 +3979,7 @@
   } catch (_) {}
 
   const RESOLVED_CHART_SRCS = {};
+  const IMG_SIZES = {}; // 미리 불러온 그림의 실제 크기 [가로, 세로] — 그림 배치(장면/글 옆/인물) 판단에 쓴다
 
   function resolveChartSrc(rawSrc) {
     const clean = (rawSrc || '').trim();
@@ -4102,6 +3996,26 @@
 
   function applyResolvedChartSrcs(container) {
     if (!container) return;
+    // 그림 배치(D안, 12-09): 큰 가로 그림 = 장면(글 폭 가득), 아주 긴 띠 그림 = 가운데,
+    // 그 밖의 작은·세로·정사각 그림 = 글 옆(오른쪽), 소제목 바로 뒤 그림 = 동그란 인물 그림.
+    container.querySelectorAll('figure.fig-box').forEach(function (fig) {
+      const im = fig.querySelector('img.fig');
+      if (!im) return;
+      const srcKey = im.getAttribute('src') || '';
+      const sz = (BOOK.imageSizes && BOOK.imageSizes[srcKey]) || IMG_SIZES[srcKey]; // 조립 때 적은 크기가 먼저(저장소에 남은 옛 그림에 속지 않게)
+      if (!sz) return;
+      const w = sz[0], h = sz[1], r = w / h;
+      fig.classList.remove('fig-scene', 'fig-side', 'fig-banner', 'fig-portrait');
+      if (r >= 2.5) fig.classList.add('fig-banner');
+      else if (r >= 1.2 && w >= 600) fig.classList.add('fig-scene');
+      else {
+        fig.classList.add('fig-side');
+        const prev = fig.previousElementSibling;
+        if (prev && /(^|\s)sec-h[234](\s|$)/.test(prev.className || '')) fig.classList.add('fig-portrait');
+      }
+      im.setAttribute('width', w); im.setAttribute('height', h);
+      im.style.aspectRatio = 'auto ' + w + ' / ' + h;
+    });
     container.querySelectorAll('img[data-fallback-src]').forEach(function (img) {
       const orig = img.getAttribute('src') || '';
       if (RESOLVED_CHART_SRCS[orig]) {
@@ -4487,7 +4401,7 @@
           : '';
         out.push(
           '<figure class="fig-box"><img src="' + src + '" class="fig" alt="' + escapeHtml(bk('labels.figureAlt', '그림')) + '"' +
-          ' width="' + figW + '" height="' + figH + '" style="aspect-ratio:' + figW + '/' + figH + ';"' +
+          ' width="' + figW + '" height="' + figH + '" style="aspect-ratio:auto ' + figW + '/' + figH + ';"' +
           ' data-chart-key="' + escapeHtml(chartKey) + '"' + fallbackAttr + '>' + capHtml + '</figure>'
         );
         continue;
@@ -4689,7 +4603,6 @@
   function renderChapterData(chapterBlock, bridgeBlock, index) {
     let h1Text = '';
     let kickerHtml = '';
-    let chapterArtOpen = '', chapterArtClose = '';
     const bodyLines = [];
 
     for (let i = 0; i < chapterBlock.lines.length; i++) {
@@ -4706,13 +4619,24 @@
         kickerHtml = inlineMd(rawK);
         continue;
       }
-      const artMarker = t.match(/^<img\s+src="(img\/ch\d{2}-(open|close)\.jpg)"\s+class="fig"\s*\/?>$/);
-      if (artMarker) {
-        if (artMarker[2] === 'open') chapterArtOpen = artMarker[1];
-        else chapterArtClose = artMarker[1];
-        continue;
-      }
       bodyLines.push(l);
+    }
+
+    // 장 시작·끝 전면 그림(자동): 장 제목(·한 줄 소개) 바로 뒤의 설명 없는 그림 = 시작 그림,
+    // 장 맨 끝의 설명 없는 그림 = 끝 그림. 그 그림은 한 화면(한 쪽)을 통째로 쓴다. book.json "chapterArt": false 로 끈다.
+    let chapterArtOpen = '', chapterArtClose = '';
+    if (bk('chapterArt', true) !== false) {
+      const ART_IMG = /^<img\s+src="([^"]+)"\s+class="fig"\s*\/?>$/;
+      const nb = [];
+      bodyLines.forEach(function (ln, k) { if (ln.trim()) nb.push(k); });
+      if (nb.length >= 2) {
+        const f0 = nb[0];
+        const mOpen = bodyLines[f0].trim().match(ART_IMG);
+        if (mOpen && !/^<p\s+class="cap">/.test(bodyLines[nb[1]].trim())) { chapterArtOpen = mOpen[1]; bodyLines[f0] = ''; }
+        const fL = nb[nb.length - 1];
+        const mClose = fL !== f0 ? bodyLines[fL].trim().match(ART_IMG) : null;
+        if (mClose) { chapterArtClose = mClose[1]; bodyLines[fL] = ''; }
+      }
     }
 
     const parts = h1Text.split(' · ');
@@ -5069,6 +4993,9 @@
   function shouldUseMobileMode() {
     if (state.userModeChoice === 'mobile') return true;
     if (state.userModeChoice === 'print') return false;
+    // 엔진 2판: 화면에서는 기본이 '화면 맞춤 읽기'. 판형(쪽) 보기는 인쇄·PDF 확인용으로 독자가 고를 때만.
+    // 책이 book.json에 "reader": {"defaultMode": "page"} 를 쓰면 예전처럼 큰 화면은 판형 보기로 연다.
+    if (String(bk('reader.defaultMode', 'flow')) !== 'page') return true;
     // Phone stays in dedicated reading mode even when rotated to landscape!
     if (isPhoneDevice()) return true;
     // Narrow non-touch desktop browser window (< 600px wide) uses reading mode automatically
@@ -5110,7 +5037,24 @@
   };
   let initMobStyle = loadPref('mobStyle', 'mob-style-1');
   if (!MOB_STYLE_DEFAULTS[initMobStyle]) initMobStyle = 'mob-style-1';
-  const initMobFont = Math.max(14, Math.min(22, parseInt(loadPref('mobFontSize', String(MOB_STYLE_DEFAULTS[initMobStyle])), 10) || 17));
+  // 엔진 2판: 글자 크기 = 스타일 기본 + 화면 크기 보정 + 독자가 고른 차이(가−/가+). 차이만 저장한다.
+  const MOB_FONT_MIN = 13, MOB_FONT_MAX = 30;
+  function mobScreenBoost() {
+    const w = window.innerWidth || 384;
+    const h = window.innerHeight || 760;
+    const shortSide = Math.min(w, h);
+    if (shortSide < 600) return 0;          // 휴대폰(세로·가로), 낮은 창
+    if (shortSide >= 1000 && w >= 1400) return 3; // 큰 모니터
+    return 2;                                // 태블릿, 보통 PC 창
+  }
+  let initMobDelta = parseInt(loadPref('mobFontDelta', ''), 10);
+  if (isNaN(initMobDelta)) {
+    const oldPx = parseInt(loadPref('mobFontSize', ''), 10); // 엔진 1판에서 저장한 px 값 이어받기
+    initMobDelta = isNaN(oldPx) ? 0 : oldPx - MOB_STYLE_DEFAULTS[initMobStyle];
+  }
+  // 차이는 넓게 보존하고(가+/가−로 만들 수 있는 범위), 실제 표시 크기에만 13~30px 제한을 건다.
+  initMobDelta = Math.max(MOB_FONT_MIN - MOB_FONT_MAX, Math.min(MOB_FONT_MAX - MOB_FONT_MIN, initMobDelta));
+  const initMobFont = Math.max(MOB_FONT_MIN, Math.min(MOB_FONT_MAX, MOB_STYLE_DEFAULTS[initMobStyle] + mobScreenBoost() + initMobDelta));
 
   const savedReaderMode = loadPref('readerMode', '');
   const initUserModeChoice = (savedReaderMode === 'mobile' || savedReaderMode === 'print') ? savedReaderMode : '';
@@ -5139,6 +5083,7 @@
     isMobileMode: false,
     mobStyle: initMobStyle,
     mobFontSize: initMobFont,
+    mobFontDelta: initMobDelta,
     mobBarsHidden: false,
     mobPages: [],
     mobChapterStarts: [],
@@ -5385,6 +5330,7 @@
         const img = new Image();
         let triedFb = false;
         img.onload = function () {
+          if (img.naturalWidth) IMG_SIZES[src] = [img.naturalWidth, img.naturalHeight];
           if (triedFb) RESOLVED_CHART_SRCS[src] = '../' + src;
           const isNew = Boolean(chartKey) && !seenLoadedCharts.has(chartKey);
           if (chartKey) seenLoadedCharts.add(chartKey);
@@ -5620,11 +5566,11 @@
     }
   }
 
-  // Book-specific full-page narrative illustrations. Keep source engine untouched.
+  // 장 시작·끝 전면 그림 한 장(한 화면·한 쪽을 통째로)
   function chapterArtHTML(ch, side) {
-    const src = side === 'open' ? ch.chapterArtOpen : ch.chapterArtClose;
-    const alt = ch.nav + (side === 'open' ? ' · 시작 삽화' : ' · 마감 삽화');
-    return '<img class="chapter-art-image" src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) + '" data-flow-id="' + ch.id + '-art-' + side + '" decoding="async">';
+    const raw = side === 'open' ? ch.chapterArtOpen : ch.chapterArtClose;
+    const alt = (ch.nav || '') + (side === 'open' ? ' · 시작 그림' : ' · 끝 그림');
+    return '<img class="chapter-art-image" src="' + escapeHtml(resolveChartSrc(raw)) + '" alt="' + escapeHtml(alt) + '" data-flow-id="' + ch.id + '-art-' + side + '" decoding="async">';
   }
 
   /* ── Exact Physical-mm DOM Paginator (Screen Page == PDF Page!) ── */
@@ -6288,7 +6234,7 @@
       } else {
         if (ch.chapterArtOpen) {
           finalizeCurrentPage();
-          const ap = createPhysicalPage(pages.length + 1, '', { isCover: true, extraClass: 'cover-sheet chapter-art-sheet', chapterId: ch.id, coverHtml: chapterArtHTML(ch,'open') });
+          const ap = createPhysicalPage(pages.length + 1, '', { isCover: true, extraClass: 'cover-sheet chapter-art-sheet', chapterId: ch.id, coverHtml: chapterArtHTML(ch, 'open') });
           pages.push(ap.el);
           chStartIdx = pages.length - 1;
         }
@@ -6307,7 +6253,7 @@
       }
       if (ch.chapterArtClose) {
         finalizeCurrentPage();
-        const ap = createPhysicalPage(pages.length + 1, '', { isCover: true, extraClass: 'cover-sheet chapter-art-sheet', chapterId: ch.id, coverHtml: chapterArtHTML(ch,'close') });
+        const ap = createPhysicalPage(pages.length + 1, '', { isCover: true, extraClass: 'cover-sheet chapter-art-sheet', chapterId: ch.id, coverHtml: chapterArtHTML(ch, 'close') });
         pages.push(ap.el);
       }
     }
@@ -6958,7 +6904,21 @@
     return { el: art, body: body };
   }
 
+  // 가−/가+ 누르기 전에, 저장된 차이를 지금 화면에 실제 보이는 크기 기준으로 맞춘다.
+  // (예: 폰에서 30px로 키운 뒤 PC로 오면 차이가 커서 30px에 걸려 있는데, 가−를 눌러도 그대로 30px인 문제 막기)
+  function normalizeMobFontDelta() {
+    const base = MOB_STYLE_DEFAULTS[state.mobStyle] || 17;
+    state.mobFontDelta = syncMobFontSize() - base - mobScreenBoost();
+  }
+
+  function syncMobFontSize() {
+    const base = MOB_STYLE_DEFAULTS[state.mobStyle] || 17;
+    state.mobFontSize = Math.max(MOB_FONT_MIN, Math.min(MOB_FONT_MAX, base + mobScreenBoost() + state.mobFontDelta));
+    return state.mobFontSize;
+  }
+
   function applyMobThemeVars() {
+    syncMobFontSize();
     mobReader.classList.remove('mob-style-1', 'mob-style-2', 'mob-style-3', 'mob-style-4');
     mobReader.classList.add(state.mobStyle);
     mobReader.style.setProperty('--m-size', state.mobFontSize + 'px');
@@ -7617,16 +7577,16 @@
         openMobPage(ch, true);
         temp.innerHTML = ch.bodyHtml;
       } else {
-        let firstIdx;
+        let artIdx = -1;
         if (ch.chapterArtOpen) {
           finalizeMobPage();
-          const ap = createMobPage(pages.length + 1, '', { isCover: true, chapterId: ch.id, coverHtml: chapterArtHTML(ch,'open') });
+          const ap = createMobPage(pages.length + 1, '', { isCover: true, chapterId: ch.id, coverHtml: chapterArtHTML(ch, 'open') });
           ap.el.classList.add('chapter-art-sheet');
           pages.push(ap.el);
-          firstIdx = pages.length - 1;
+          artIdx = pages.length - 1;
         }
         openMobPage(ch, true);
-        chStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: ch.chapterArtOpen ? firstIdx : pages.length - 1 });
+        chStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: artIdx >= 0 ? artIdx : pages.length - 1 });
         temp.innerHTML = ch.bridgeHtml + ch.headerHtml + ch.bodyHtml;
       }
       applyResolvedChartSrcs(temp);
@@ -7639,7 +7599,7 @@
       }
       if (ch.chapterArtClose) {
         finalizeMobPage();
-        const ap = createMobPage(pages.length + 1, '', { isCover: true, chapterId: ch.id, coverHtml: chapterArtHTML(ch,'close') });
+        const ap = createMobPage(pages.length + 1, '', { isCover: true, chapterId: ch.id, coverHtml: chapterArtHTML(ch, 'close') });
         ap.el.classList.add('chapter-art-sheet');
         pages.push(ap.el);
       }
@@ -7938,8 +7898,7 @@
         applyActiveTermHighlight();
         if (!mobToastShown) {
           mobToastShown = true;
-          mobTapToast.classList.add('show');
-          setTimeout(function () { mobTapToast.classList.remove('show'); }, 2200);
+          showMobTapToast();
           scheduleMobBarsAutoHide();
         }
         return;
@@ -7952,10 +7911,18 @@
 
     if (!mobToastShown) {
       mobToastShown = true;
-      mobTapToast.classList.add('show');
-      setTimeout(function () { mobTapToast.classList.remove('show'); }, 2200);
+      showMobTapToast();
       scheduleMobBarsAutoHide();
     }
+  }
+
+  // 첫 안내: 아래 도구막대 바로 위에 잠깐 띄운다(표지 제목·본문 가운데를 가리지 않게).
+  function showMobTapToast() {
+    const bot = document.getElementById('mob-bot');
+    const h = bot ? bot.getBoundingClientRect().height : 0;
+    if (h > 0) mobTapToast.style.bottom = Math.round(h + 12) + 'px';
+    mobTapToast.classList.add('show');
+    setTimeout(function () { mobTapToast.classList.remove('show'); }, 2200);
   }
 
   function mobNavigateTo(targetIdx, opts) {
@@ -8575,9 +8542,9 @@
 
     diagContent.innerHTML =
       '<table class="diag-table">' +
-        '<tr><th>현재 보기 모드</th><td><strong>' + (state.isMobileMode ? '휴대폰 읽기 모드 (1:1 네이티브 리플로우 · ' + state.mobFontSize + 'px)' : 'PC·태블릿 판형 모드 (' + cfg.label + ')') + '</strong></td></tr>' +
+        '<tr><th>현재 보기 모드</th><td><strong>' + (state.isMobileMode ? '화면 맞춤 읽기 모드 (화면 폭에 맞춰 다시 흘림 · ' + state.mobFontSize + 'px)' : '판형 보기 · 인쇄·PDF 모양 (' + cfg.label + ')') + '</strong></td></tr>' +
         '<tr><th>인쇄·PDF 판형</th><td><strong>' + cfg.label + '</strong> (여백 ' + cfg.margins + ') · 총 <strong>' + state.masterPages.length + '쪽</strong> (화면 쪽 = PDF 쪽)</td></tr>' +
-        (state.mobPages.length > 0 ? '<tr><th>휴대폰 화면 총 쪽수</th><td><strong>' + state.mobPages.length + '화면</strong> (' + state.mobStyle.replace('mob-style-', '시안 ') + ' · ' + state.mobFontSize + 'px)</td></tr>' : '') +
+        (state.mobPages.length > 0 ? '<tr><th>읽기 모드 총 화면 수</th><td><strong>' + state.mobPages.length + '화면</strong> (' + state.mobStyle.replace('mob-style-', '시안 ') + ' · ' + state.mobFontSize + 'px)</td></tr>' : '') +
         '<tr><th>글꼴·크기 사양</th><td>' + cfg.bodySpec + '</td></tr>' +
         '<tr><th>장 시작 방식 (인쇄·PC)</th><td>' + (state.chapterStart === 'odd' ? '항상 오른쪽(홀수) 쪽 시작 (짝수 빈 쪽 삽입)' : '바로 다음 쪽에서 시작 (빈 쪽 없음)') + '</td></tr>' +
         '<tr><th><code>@page</code> PDF 규칙</th><td><code>@page { size: ' + cfg.pageSizeCss + '; margin: 0; }</code></td></tr>' +
@@ -8710,9 +8677,9 @@
 
   mobStyleSel.addEventListener('change', function () {
     state.mobStyle = mobStyleSel.value;
-    state.mobFontSize = MOB_STYLE_DEFAULTS[state.mobStyle] || 17;
+    state.mobFontDelta = 0;
     savePref('mobStyle', state.mobStyle);
-    savePref('mobFontSize', state.mobFontSize);
+    savePref('mobFontDelta', 0);
     rebuildMobileReflow('선택한 스타일로 화면을 다시 나누는 중…');
   });
 
@@ -8721,15 +8688,19 @@
   });
 
   document.getElementById('mob-font-dec').addEventListener('click', function () {
-    if (state.mobFontSize <= 14) return;
-    state.mobFontSize--;
-    savePref('mobFontSize', state.mobFontSize);
+    if (syncMobFontSize() <= MOB_FONT_MIN) return;
+    normalizeMobFontDelta();
+    state.mobFontDelta--;
+    savePref('mobFontDelta', state.mobFontDelta);
+    syncMobFontSize();
     rebuildMobileReflow('글자 크기(' + state.mobFontSize + 'px)에 맞춰 쪽을 다시 나누는 중…');
   });
   document.getElementById('mob-font-inc').addEventListener('click', function () {
-    if (state.mobFontSize >= 22) return;
-    state.mobFontSize++;
-    savePref('mobFontSize', state.mobFontSize);
+    if (syncMobFontSize() >= MOB_FONT_MAX) return;
+    normalizeMobFontDelta();
+    state.mobFontDelta++;
+    savePref('mobFontDelta', state.mobFontDelta);
+    syncMobFontSize();
     rebuildMobileReflow('글자 크기(' + state.mobFontSize + 'px)에 맞춰 쪽을 다시 나누는 중…');
   });
 
@@ -9010,6 +8981,23 @@
     }, 120);
   }, { passive: true });
 
+  // 엔진 2판: PC에서 읽기 모드일 때 마우스 휠로 화면 넘기기
+  let mobWheelAcc = 0, mobWheelLock = 0;
+  mobStage.addEventListener('wheel', function (e) {
+    if (!state.isMobileMode || e.ctrlKey) return;
+    if (chartLightbox.classList.contains('open') || mobDrawer.classList.contains('open')) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // 표 옆으로 밀기는 그대로
+    e.preventDefault();
+    const now = Date.now();
+    if (now < mobWheelLock || state.mobAnimating) return;
+    mobWheelAcc += e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
+    if (Math.abs(mobWheelAcc) < 50) return;
+    const dir = mobWheelAcc > 0 ? 1 : -1;
+    mobWheelAcc = 0;
+    mobWheelLock = now + 420;
+    if (dir > 0) mobFlipNext(); else mobFlipPrev();
+  }, { passive: false });
+
   // Responsive Viewport / Orientation Adaptation (Device-based Phone Reading Mode + Position Preservation!)
   let resizeTimer = null;
   function applyViewportSync(explicitAnchor) {
@@ -9158,7 +9146,7 @@
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 <script>/* 웹책: 열 때와 다시 볼 때 새 판이 있으면 자동으로 새로고침한다. 오프라인이면 아무것도 하지 않는다. */
 (function () {
-  var V = "ttudal-adventure-vol1-v7";
+  var V = "ttudal-adventure-vol1-v8";
   var busy = false;
   function reloadNow() { location.reload(); }
   function apply(v) {
@@ -9270,7 +9258,7 @@
       lines.push('[웹책 검사 보고서]');
       lines.push('책: ' + document.title + (ver ? ' | 판: ' + ver : ''));
       lines.push('검사 시각: ' + new Date().toLocaleString('ko-KR'));
-      lines.push('화면: ' + innerWidth + '×' + innerHeight + (window.__canaryMobileStats ? ' (휴대폰 읽기 모드)' : ''));
+      lines.push('화면: ' + innerWidth + '×' + innerHeight + (window.__canaryMobileStats ? ' (읽기 모드 · 글자 ' + window.__canaryMobileStats.fontSize + 'px)' : ''));
       lines.push('');
       for (var i = 0; i < FORMATS.length; i++) {
         var f = FORMATS[i];
@@ -9288,9 +9276,9 @@
       var m = window.__canaryMobileStats;
       if (m) {
         problems += m.overflowCount + m.orphanHeadingCount;
-        lines.push('휴대폰 화면: ' + m.totalScreens + '화면 | 넘침 ' + m.overflowCount + ' | 화면 끝 제목 ' + m.orphanHeadingCount);
+        lines.push('읽기 모드(이 화면 크기): ' + m.totalScreens + '화면 | 넘침 ' + m.overflowCount + ' | 화면 끝 제목 ' + m.orphanHeadingCount);
       } else {
-        lines.push('휴대폰 화면: 이 기기에서는 검사하지 않음 (폰에서 한 번 더 검사 권장)');
+        lines.push('읽기 모드: 이 화면에서는 검사하지 않음 (폰·태블릿에서 한 번 더 검사 권장)');
       }
       var links = checkLinks(); problems += links.length;
       lines.push('사전·용어 링크: ' + (links.length ? '대상 없는 링크 ' + links.length + '개 <- 확인: ' + links.slice(0, 20).join(', ') : '통과'));
