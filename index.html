@@ -2071,6 +2071,11 @@
     border-color: #36453E;
   }
   .no-zoom-hint figure.fig-box::after { display: none !important; }
+  /* 작은 안내 글(12-10): <p class="fine"> — 상자 없이 작고 흐리게 (그림 출처·제작 안내 등) */
+  /* 읽기 모드 차례의 'N화면'은 검수용(?check=1)에서만 */
+  html:not(.show-page-counts) .mob-body .toc-live-link .pg-n { visibility: hidden; }
+  p.fine, .toc-block p.fine, .mob-body p.fine { background: none !important; border: 0 !important; padding: 0 !important; margin: 6px 0 4px !important; font-size: 11px !important; line-height: 1.5; color: #9a9187 !important; text-align: right; font-style: normal; }
+  @media print { p.fine { font-size: 6.5pt !important; } }
   /* 링크 공유(12-10): 안내 띠와 복사가 막혔을 때 주소 창 */
   .share-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 100000; max-width: 92vw; padding: 10px 16px; border-radius: 999px; background: rgba(16, 26, 48, 0.94); color: #fff; font: 600 14px/1.4 var(--font-sans, sans-serif); box-shadow: 0 6px 20px rgba(0,0,0,.3); opacity: 0; transition: opacity .2s; pointer-events: none; }
   .share-toast.show { opacity: 1; }
@@ -2664,7 +2669,7 @@
 - **에필로그** 새로운 운명의 시작
 - **부록** 등장인물과 세계관 사전
 
-<p class="note">이 책의 그림은 AI로 만들었습니다.</p>
+<p class="fine">이 책의 그림은 AI로 만들었습니다.</p>
 
 </div>
 
@@ -3981,6 +3986,8 @@
     const story = /소설|동화|에세이|수필|판타지|그림책|시집|novel|fiction|essay/i.test(String(bk('genre', '')));
     if (bk('figures.zoomHint', !story) === false) document.documentElement.classList.add('no-zoom-hint');
     if (story) document.documentElement.classList.add('story-book');
+    // 화면 수·쪽수 표시((3화면) 등)는 검수용 — 책 검사(?check=1)로 열 때만 보인다
+    if (/[?&]check=1\b/.test(location.search)) document.documentElement.classList.add('show-page-counts');
   })();
   function tpl(s, vars) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : ''; }); }
   const rawSource = document.getElementById('book-source').textContent.replace(/\r\n/g, '\n');
@@ -4422,6 +4429,12 @@
       }
 
       // Note paragraph
+      const fineMatch = trimmed.match(/^<p\s+class="fine">([\s\S]*?)<\/p>$/); // 작은 안내 글
+      if (fineMatch) {
+        out.push('<p class="fine">' + inlineMd(fineMatch[1]) + '</p>');
+        i++;
+        continue;
+      }
       const noteMatch = trimmed.match(/^<p\s+class="note">([\s\S]*?)<\/p>$/);
       if (noteMatch) {
         out.push('<p class="note">' + inlineMd(noteMatch[1]) + '</p>');
@@ -4487,7 +4500,7 @@
           /^<!--\s*\/?LOCK/.test(curTrim) ||
           /^<\/?div/.test(curTrim) ||
           /^<img\s+/.test(curTrim) ||
-          /^<p\s+class="(note|cap|kicker)"/.test(curTrim) ||
+          /^<p\s+class="(note|cap|kicker|fine)"/.test(curTrim) ||
           /^#{1,3}\s+/.test(cur) ||
           /^>\s*/.test(curTrim) ||
           (curTrim.startsWith('|') && i + 1 < lines.length && isTableSep(lines[i + 1])) ||
@@ -6317,7 +6330,7 @@
     chapterStarts.forEach(function (c) {
       const opt = document.createElement('option');
       opt.value = String(c.pageIdx);
-      opt.textContent = c.nav + ' (' + (c.pageIdx + 1) + '쪽)';
+      opt.textContent = c.nav + (document.documentElement.classList.contains('show-page-counts') ? ' (' + (c.pageIdx + 1) + '쪽)' : '');
       navSel.appendChild(opt);
     });
 
@@ -7657,7 +7670,7 @@
     chStarts.forEach(function (c) {
       const opt = document.createElement('option');
       opt.value = String(c.pageIdx);
-      opt.textContent = c.nav + ' (' + (c.pageIdx + 1) + '화면)';
+      opt.textContent = c.nav + (document.documentElement.classList.contains('show-page-counts') ? ' (' + (c.pageIdx + 1) + '화면)' : '');
       mobChapterNav.appendChild(opt);
     });
 
@@ -8410,6 +8423,8 @@
   function handleInteractiveStart(ev) {
     const t = ev.target;
     if (!t || !t.closest) return;
+    // 차례의 장 줄 위에서 시작한 밀기는 막지 않는다(밀어서 넘기기가 되게). 누름 판단은 click에서 한다.
+    if (state.isMobileMode && t.closest('.toc-live-link')) return;
     if (t.closest('[data-goto-page], .term-ref, .strat-ref, .term-target-active, .term-back-badge, figure.fig-box')) {
       ev.stopPropagation();
       return;
@@ -8432,6 +8447,10 @@
     if (!t || !t.closest) return;
 
     const tocLink = t.closest('[data-goto-page]');
+    // 읽기 모드 차례: 장 이름 글자를 눌렀을 때만 이동. 줄의 빈 곳·화면 번호를 누르면 보통 화면처럼(끝=넘기기, 가운데=도구막대)
+    if (tocLink && state.isMobileMode && tocLink.classList.contains('toc-live-link') && !tocTapHitsLabel(tocLink, ev.clientX, ev.clientY)) {
+      return;
+    }
     if (tocLink) {
       ev.stopPropagation();
       const idx = parseInt(tocLink.getAttribute('data-goto-page'), 10);
@@ -8795,8 +8814,17 @@
   });
 
   // Mobile center tap hides/shows floating bars; left/right edge tap turns screen
+  // 차례 줄에서 장 이름 글자 위를 눌렀는지(위아래·양옆 8px 여유)
+  function tocTapHitsLabel(link, x, y) {
+    const lab = link.querySelector('span:not(.pg-n)');
+    if (!lab || typeof x !== 'number') return true;
+    const r = lab.getBoundingClientRect(), pad = 8;
+    return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+  }
   mobStage.addEventListener('click', function (e) {
-    if (e.target.closest('[data-goto-page], .term-ref, .strat-ref, .term-target-active, .term-back-badge, figure.fig-box, .table-wrap, a, button, select')) {
+    const tocRow = e.target.closest('.toc-live-link');
+    const tocMiss = tocRow && !tocTapHitsLabel(tocRow, e.clientX, e.clientY);
+    if (!tocMiss && e.target.closest('[data-goto-page], .term-ref, .strat-ref, .term-target-active, .term-back-badge, figure.fig-box, .table-wrap, a, button, select')) {
       return;
     }
     const tkHit = e.target.closest('.ticker-ref');
@@ -9212,7 +9240,7 @@
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 <script>/* 웹책: 열 때와 다시 볼 때 새 판이 있으면 자동으로 새로고침한다. 오프라인이면 아무것도 하지 않는다. */
 (function () {
-  var V = "ttudal-adventure-vol1-v9-202612101522";
+  var V = "ttudal-adventure-vol1-v10-202612101544";
   var busy = false;
   function reloadNow() { location.reload(); }
   function apply(v) {
